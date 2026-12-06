@@ -9,6 +9,7 @@ import pytest
 from docx.oxml import parse_xml
 from docx.oxml.ns import nsdecls, qn
 
+from md2thesis import config as config_module
 from md2thesis.bibliography import (
     CitationRegistry,
     compress_numbers,
@@ -228,8 +229,10 @@ def test_load_config_rejects_missing_chapter(tmp_path: Path) -> None:
 
 
 def test_bundled_spec_is_valid_json() -> None:
-    spec_dir = Path(__file__).resolve().parent.parent / "specs"
-    for spec_file in spec_dir.glob("*.json"):
+    spec_dir = Path(config_module.__file__).with_name("specs")
+    spec_files = sorted(spec_dir.glob("*.json"))
+    assert spec_files
+    for spec_file in spec_files:
         data = json.loads(spec_file.read_text(encoding="utf-8"))
         assert "paragraph_styles" in data
         for key in ("body_text", "chapter_title", "figure_caption", "table_caption"):
@@ -260,7 +263,7 @@ REQUIRED_STYLE_FIELDS = ("font_cn", "font_en", "size_pt")
 @pytest.mark.parametrize("spec_name", ["generic-cn", "nwu"])
 def test_bundled_specs_are_complete(spec_name: str) -> None:
     """Every bundled spec must define all keys the pipeline reads."""
-    spec_dir = Path(__file__).resolve().parent.parent / "specs"
+    spec_dir = Path(config_module.__file__).with_name("specs")
     data = json.loads((spec_dir / f"{spec_name}.json").read_text(encoding="utf-8"))
     styles = data["paragraph_styles"]
 
@@ -284,7 +287,7 @@ def test_bundled_specs_are_complete(spec_name: str) -> None:
 
 def test_nwu_spec_matches_documented_values() -> None:
     """Guard the NWU numbers against accidental edits."""
-    spec_dir = Path(__file__).resolve().parent.parent / "specs"
+    spec_dir = Path(config_module.__file__).with_name("specs")
     spec = json.loads((spec_dir / "nwu.json").read_text(encoding="utf-8"))
     styles = spec["paragraph_styles"]
 

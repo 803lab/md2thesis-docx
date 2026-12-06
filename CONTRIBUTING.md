@@ -23,7 +23,7 @@ pytest tests/test_core.py
 
 这是最容易上手、也最有用的贡献。目前已有 `generic-cn` 与 `nwu`（西北大学）。
 
-1. 复制 `specs/generic-cn.json` 为 `specs/<学校拼音或缩写>.json`。
+1. 在 `src/md2thesis/specs/` 中复制 `generic-cn.json` 为 `<学校拼音或缩写>.json`。
 2. 按该校《研究生学位论文撰写规范》逐项填写。关键字段：
 
    | 字段 | 含义 |
@@ -36,7 +36,7 @@ pytest tests/test_core.py
    | `paragraph_styles.bibliography_entry` | 参考文献条目 |
    | `sections_and_pagination` | 页眉文字、页码格式与起始 |
 
-3. 跑 `pytest tests/test_core.py`：它会校验 `specs/*.json` 是否包含管线需要的全部键。
+3. 跑 `pytest tests/test_core.py`：它会校验 `src/md2thesis/specs/*.json` 是否包含管线需要的全部键。
 4. 复制 `examples/minimal` 为 `examples/<学校>-thesis`，把 `spec` 指过去，生成一次成品检查。
 5. 在 PR 描述里附上规范出处（公开链接或文件名），方便核对。
 

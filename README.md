@@ -239,7 +239,7 @@ spec: nwu        # 或 generic-cn
 
 ### 编写自己的 spec
 
-1. 复制 `specs/generic-cn.json` 为自己的文件，例如 `specs/my-university.json`。
+1. 复制 `src/md2thesis/specs/generic-cn.json` 到自己的论文项目，例如 `specs/my-university.json`。
 2. 按学校《学位论文撰写规范》修改数值：
 
    ```jsonc
@@ -253,7 +253,7 @@ spec: nwu        # 或 generic-cn
 
 3. 在 `md2thesis.yaml` 中把 `spec` 指向它。
 
-`pytest tests/test_core.py` 会自动校验 `specs/*.json` 是否包含管线需要的全部键，
+`pytest tests/test_core.py` 会自动校验 `src/md2thesis/specs/*.json` 是否包含管线需要的全部键，
 新增 spec 后跑一次即可确认没有遗漏。
 
 ### 复用学校模板的封面页

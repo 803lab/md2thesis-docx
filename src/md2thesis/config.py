@@ -237,7 +237,7 @@ def load_config(config_path: Path | None = None) -> ProjectConfig:
     raw = _read_raw(path)
     root = path.parent
 
-    package_specs = Path(__file__).resolve().parent.parent.parent / "specs"
+    package_specs = Path(__file__).resolve().with_name("specs")
     spec, spec_path = _resolve_spec(_get(raw, "spec"), root, package_specs)
 
     chapters = _as_paths(_get(raw, "chapters"), root)

@@ -39,7 +39,7 @@ package-dir = { "" = "src" }
 where = ["src"]
 
 [tool.setuptools.package-data]
-md2thesis = ["py.typed"]
+md2thesis = ["py.typed", "specs/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

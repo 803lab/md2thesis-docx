@@ -1,6 +1,6 @@
 # 西北大学硕士学位论文示例工程
 #
-# 与 examples/minimal 内容相同，唯一区别是 spec 指向 specs/nwu.json。
+# 与 examples/minimal 内容相同，唯一区别是使用内置 nwu 规范。
 # 运行：md2thesis   （产物在 build/thesis.docx）
 
 title: 边界风险感知的半监督语义分割方法研究
