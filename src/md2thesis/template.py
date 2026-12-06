@@ -51,12 +51,10 @@ def _drop_bookmarks(blocks: list[Any]) -> None:
 
 def _replace_text_in_block(block, mapping: dict[str, str]) -> None:
     """Replace placeholder text inside ``w:t`` nodes and text boxes."""
-    containers = [block, *block.xpath(".//w:txbxContent")]
-    for container in containers:
-        for node in container.xpath(".//w:t"):
-            value = (node.text or "").rstrip()
-            if value in mapping:
-                node.text = mapping[value]
+    for node in block.iter(qn("w:t")):
+        value = (node.text or "").rstrip()
+        if value in mapping:
+            node.text = mapping[value]
 
 
 def _clear_field_dates(blocks: list[Any]) -> None:

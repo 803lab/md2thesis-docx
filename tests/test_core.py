@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 
 import pytest
+from docx.oxml import parse_xml
+from docx.oxml.ns import nsdecls, qn
 
 from md2thesis.bibliography import (
     CitationRegistry,
@@ -24,6 +26,19 @@ from md2thesis.markdown_builder import (
     renumber_figures_and_tables,
 )
 from md2thesis.typography import _compile_marker_pattern
+from md2thesis.template import _replace_text_in_block
+
+
+def test_template_replaces_text_in_legacy_textbox_once() -> None:
+    paragraph = parse_xml(
+        f'<w:p {nsdecls("w")} xmlns:v="urn:schemas-microsoft-com:vml">'
+        '<w:r><w:t>Author</w:t></w:r>'
+        '<w:r><w:pict><v:shape><v:textbox><w:txbxContent>'
+        '<w:p><w:r><w:t>Author</w:t></w:r></w:p>'
+        '</w:txbxContent></v:textbox></v:shape></w:pict></w:r></w:p>'
+    )
+    _replace_text_in_block(paragraph, {"Author": "Example", "Example": "Unexpected"})
+    assert [node.text for node in paragraph.iter(qn("w:t"))] == ["Example", "Example"]
 
 
 # --------------------------------------------------------------------------
