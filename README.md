@@ -16,6 +16,7 @@ Markdown + BibTeX  ──►  Pandoc  ──►  格式规范(spec)  ──►  
 | 能力 | 说明 |
 | --- | --- |
 | 格式与内容分离 | 所有字号、间距、字体、页边距写在一个 JSON `spec` 里，换学校只改 spec |
+| 内置学校规范 | `generic-cn`（通用）与 `nwu`（西北大学），复制改数值即可新增 |
 | 图表公式自动编号 | `图3.1` → `图1`（全文连续）或保留章号，正文引用同步改写 |
 | 公式右对齐编号 | 自动生成无边框三列表，公式居中、编号贴右，符合中文论文惯例 |
 | 算法伪代码 | `[ALGO_START]` 块变成标准三线算法框，标识符自动斜体加下标 |
@@ -53,7 +54,8 @@ sudo apt install pandoc
 ## 快速开始
 
 ```bash
-cp -r examples/minimal my-thesis
+cp -r examples/nwu-thesis my-thesis     # 西北大学规范
+# 或：cp -r examples/minimal my-thesis  # 通用规范
 cd my-thesis
 md2thesis
 ```
@@ -220,6 +222,23 @@ pandoc:
 
 ## 适配你的学校
 
+仓库内置两个 spec：
+
+| 名称 | 适用 | 说明 |
+| --- | --- | --- |
+| `generic-cn` | 通用中文论文 | 中性默认值，作为自己 spec 的起点 |
+| `nwu` | 西北大学研究生学位论文 | 按学校撰写规范与官方模板填写 |
+
+用内置 spec 只需一行：
+
+```yaml
+spec: nwu        # 或 generic-cn
+```
+
+完整示例见 `examples/nwu-thesis/`（与 `examples/minimal/` 内容相同，仅 spec 不同）。
+
+### 编写自己的 spec
+
 1. 复制 `specs/generic-cn.json` 为自己的文件，例如 `specs/my-university.json`。
 2. 按学校《学位论文撰写规范》修改数值：
 
@@ -233,21 +252,27 @@ pandoc:
    ```
 
 3. 在 `md2thesis.yaml` 中把 `spec` 指向它。
-4. 若学校提供模板 docx，把封面页设为复用：
 
-   ```yaml
-   template:
-     include_front_pages: true
-     reference_docx: template.docx
-     stop_at: 摘要          # 模板中正文起始处的那段文字
-     placeholders:
-       "XXXXX": "你的姓名"
-       "1101xxxxxx": "你的学号"
-   ```
+`pytest tests/test_core.py` 会自动校验 `specs/*.json` 是否包含管线需要的全部键，
+新增 spec 后跑一次即可确认没有遗漏。
+
+### 复用学校模板的封面页
+
+若学校提供模板 docx，可把封面与声明页原样搬运：
+
+```yaml
+template:
+  include_front_pages: true
+  reference_docx: template.docx
+  stop_at: 摘要          # 模板中正文起始处的那段文字
+  placeholders:
+    "XXXXX": "你的姓名"
+    "1101xxxxxx": "你的学号"
+```
 
 `stop_at` 之前的所有内容会被原样搬到成品最前面，只替换 `placeholders` 里列出的示例文字。
 
-查看内置 spec 的完整内容：
+查看任意内置 spec 的完整内容：
 
 ```bash
 md2thesis --spec | less

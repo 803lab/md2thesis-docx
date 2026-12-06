@@ -70,6 +70,20 @@ def configure_base_styles(doc, spec: dict[str, Any]) -> None:
     if "Normal" in styles:
         set_style_font(styles["Normal"], body_cfg["font_cn"], body_cfg["font_en"], body_cfg["size_pt"], False)
 
+    # Give the concrete body/abstract styles their own font definition instead of
+    # relying on run-level overrides.  Word strips run properties that merely
+    # repeat the effective style value, so a style that says nothing leaves the
+    # document depending on docDefaults — correct visually, but fragile.
+    for style_name, cfg_key in (
+        ("Body Text", "body_text"),
+        ("First Paragraph", "body_text"),
+        ("Compact", "body_text"),
+    ):
+        cfg = styles_cfg.get(cfg_key)
+        if not cfg or style_name not in styles:
+            continue
+        set_style_font(styles[style_name], cfg["font_cn"], cfg["font_en"], cfg["size_pt"], False)
+
     for style_id, cfg in (
         ("TOC1", styles_cfg.get("toc_level1")),
         ("TOC2", styles_cfg.get("toc_level2_and_3")),

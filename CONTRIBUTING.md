@@ -21,7 +21,7 @@ pytest tests/test_core.py
 
 ## 提交新学校的格式 spec
 
-这是最容易上手、也最有用的贡献。
+这是最容易上手、也最有用的贡献。目前已有 `generic-cn` 与 `nwu`（西北大学）。
 
 1. 复制 `specs/generic-cn.json` 为 `specs/<学校拼音或缩写>.json`。
 2. 按该校《研究生学位论文撰写规范》逐项填写。关键字段：
@@ -36,10 +36,12 @@ pytest tests/test_core.py
    | `paragraph_styles.bibliography_entry` | 参考文献条目 |
    | `sections_and_pagination` | 页眉文字、页码格式与起始 |
 
-3. 用 `examples/minimal` 跑一遍，检查生成的 docx。
-4. 在 PR 描述里附上规范出处（公开链接或文件名），方便核对。
+3. 跑 `pytest tests/test_core.py`：它会校验 `specs/*.json` 是否包含管线需要的全部键。
+4. 复制 `examples/minimal` 为 `examples/<学校>-thesis`，把 `spec` 指过去，生成一次成品检查。
+5. 在 PR 描述里附上规范出处（公开链接或文件名），方便核对。
 
-**请勿提交**学校模板 docx 本身，除非其许可证明确允许再分发。在 spec 里注明来源即可。
+**请勿提交**学校模板 docx 本身，除非其许可证明确允许再分发。在 spec 的 `source`
+字段注明来源即可。
 
 ## 报告排版问题
 

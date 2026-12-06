@@ -159,3 +159,78 @@ def test_toc_field_present(built) -> None:
     doc = Document(str(docx_path))
     instructions = [el.text or "" for el in doc.element.body.iter(qn("w:instrText"))]
     assert any("TOC" in text for text in instructions)
+
+
+# --------------------------------------------------------------------------
+# Bundled NWU spec: verify the institution-specific values reach the document
+# --------------------------------------------------------------------------
+@pytest.fixture(scope="module")
+def nwu_built(tmp_path_factory) -> Path:
+    from dataclasses import replace
+
+    workspace = tmp_path_factory.mktemp("nwu")
+    config = load_config(Path(__file__).resolve().parent.parent / "examples" / "nwu-thesis" / "md2thesis.yaml")
+    config = replace(
+        config,
+        out_docx=workspace / "nwu.docx",
+        out_markdown=workspace / "nwu.md",
+        field_update="none",
+    )
+    ExportPipeline(config).run()
+    return config.out_docx
+
+
+def test_nwu_spec_used(nwu_built: Path) -> None:
+    doc = Document(str(nwu_built))
+    # The NWU spec's own header text must appear, proving `spec: nwu` was loaded.
+    headers = {s.even_page_header.paragraphs[0].text.strip() for s in doc.sections}
+    assert "西北大学硕士学位论文" in headers
+
+
+def test_nwu_page_margins(nwu_built: Path) -> None:
+    doc = Document(str(nwu_built))
+    for section in doc.sections:
+        assert round(section.left_margin.mm) == 30
+        assert round(section.right_margin.mm) == 20
+        assert round(section.top_margin.mm) == 25
+        assert round(section.bottom_margin.mm) == 25
+        assert round(section.gutter.mm) == 5
+
+
+def test_nwu_chapter_title_style(nwu_built: Path) -> None:
+    doc = Document(str(nwu_built))
+    for paragraph in doc.paragraphs:
+        if paragraph.style.name == "Heading 1" and "绪论" in paragraph.text:
+            run = paragraph.runs[0]
+            assert round(run.font.size.pt) == 16
+            assert run.bold is True
+            rFonts = run._r.rPr.find(qn("w:rFonts"))
+            assert rFonts.get(qn("w:eastAsia")) == "SimHei"
+            return
+    pytest.fail("chapter heading not found")
+
+
+def test_no_eastasia_hint_remains(nwu_built: Path) -> None:
+    """A leftover w:hint would render embedded Latin text in a CJK font."""
+    doc = Document(str(nwu_built))
+    hints = [el for el in doc.element.body.iter(qn("w:rFonts")) if el.get(qn("w:hint"))]
+    assert not hints, f"{len(hints)} runs still carry w:hint"
+
+
+def test_latin_runs_use_latin_font(nwu_built: Path) -> None:
+    doc = Document(str(nwu_built))
+    for paragraph in doc.paragraphs:
+        if "PASCAL VOC" not in paragraph.text:
+            continue
+        for run in paragraph.runs:
+            if not run.text.strip():
+                continue
+            rFonts = run._r.rPr.find(qn("w:rFonts")) if run._r.rPr is not None else None
+            if rFonts is None:
+                continue
+            # Every text run must declare a Latin family distinct from the CJK one,
+            # so mixed sentences route each script to the right font.
+            assert rFonts.get(qn("w:ascii")) == "Times New Roman"
+            assert rFonts.get(qn("w:eastAsia")) == "SimSun"
+        return
+    pytest.fail("paragraph with Latin text not found")

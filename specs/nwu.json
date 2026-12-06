@@ -1,0 +1,246 @@
+{
+  "spec_name": "西北大学研究生学位论文（硕士）",
+  "description": "西北大学研究生学位论文撰写规范。数值来自学校随附的《西北大学研究生学位论文模板》与撰写要求。若学校发布新版规范，请以官方文件为准并更新本文件。",
+  "institution": "Northwest University (西北大学)",
+  "source": "西北大学研究生院《研究生学位论文撰写要求》及随附学位论文模板",
+  "version": "1.0",
+  "font_size_pt_map": {
+    "二号": 22.0,
+    "小二号": 18.0,
+    "三号": 16.0,
+    "小三号": 15.0,
+    "四号": 14.0,
+    "小四号": 12.0,
+    "五号": 10.5,
+    "小五号": 9.0
+  },
+  "page_setup": {
+    "paper_size": "A4",
+    "width_mm": 210,
+    "height_mm": 297,
+    "margins_mm": {
+      "top": 25,
+      "bottom": 25,
+      "left": 30,
+      "right": 20
+    },
+    "gutter_mm": 5,
+    "header_distance_mm": 20,
+    "footer_distance_mm": 17.5
+  },
+  "binding_order": [
+    "封面",
+    "英文扉页",
+    "知识产权声明书和独创性声明",
+    "中文摘要",
+    "英文摘要",
+    "目录",
+    "主体部分（绪论、正文、结论）",
+    "参考文献",
+    "附录（可选）",
+    "攻读硕士学位期间取得的学术成果",
+    "致谢"
+  ],
+  "sections_and_pagination": {
+    "front_matter_abstract_and_toc": {
+      "includes": [
+        "中文摘要",
+        "英文摘要",
+        "插图索引(可选)",
+        "表格索引(可选)",
+        "符号对照表(可选)",
+        "缩略语对照表(可选)",
+        "目录"
+      ],
+      "has_header": false,
+      "page_number": {
+        "enabled": true,
+        "format": "upperRoman",
+        "start_at": 1,
+        "alignment": "center",
+        "font_en": "Times New Roman",
+        "size_pt": 9.0
+      }
+    },
+    "main_body_and_back_matter": {
+      "includes": [
+        "第一章 绪论",
+        "正文各章",
+        "结论",
+        "参考文献",
+        "附录",
+        "攻读硕士学位期间取得的学术成果",
+        "致谢"
+      ],
+      "header": {
+        "enabled": true,
+        "different_odd_even": true,
+        "even_page_text": "西北大学硕士学位论文",
+        "odd_page_text": "动态对应当前章序及章标题",
+        "alignment": "center",
+        "font_cn": "宋体",
+        "font_en": "Times New Roman",
+        "size_pt": 9.0,
+        "border_bottom": true
+      },
+      "page_number": {
+        "enabled": true,
+        "format": "decimal",
+        "restart_at": 1,
+        "alignment": "center",
+        "font_en": "Times New Roman",
+        "size_pt": 10.5
+      }
+    }
+  },
+  "paragraph_styles": {
+    "chapter_title": {
+      "description": "章标题（含第一章、结论、参考文献、附录、学术成果、致谢）",
+      "font_cn": "黑体",
+      "font_en": "Times New Roman",
+      "size_pt": 16.0,
+      "bold": true,
+      "alignment": "center",
+      "line_spacing": 1.0,
+      "space_before_pt": 24.0,
+      "space_after_pt": 18.0,
+      "page_break_before": true
+    },
+    "section_title": {
+      "description": "节标题，如 1.1",
+      "font_cn": "黑体",
+      "font_en": "Times New Roman",
+      "size_pt": 14.0,
+      "bold": true,
+      "alignment": "left",
+      "line_spacing": 1.0,
+      "space_before_pt": 18.0,
+      "space_after_pt": 12.0
+    },
+    "subsection_title": {
+      "description": "条标题，如 1.1.1",
+      "font_cn": "黑体",
+      "font_en": "Times New Roman",
+      "size_pt": 12.0,
+      "bold": true,
+      "alignment": "left",
+      "line_spacing": 1.0,
+      "space_before_pt": 6.0,
+      "space_after_pt": 6.0
+    },
+    "body_text": {
+      "description": "正文（中文摘要正文同样使用此样式）",
+      "font_cn": "宋体",
+      "font_en": "Times New Roman",
+      "size_pt": 12.0,
+      "bold": false,
+      "alignment": "justify",
+      "line_spacing": 1.5,
+      "space_before_pt": 0.0,
+      "space_after_pt": 0.0,
+      "first_line_indent_pt": 24.0
+    },
+    "abstract_cn_keywords": {
+      "description": "中文关键词，标签加粗，词间用中文逗号",
+      "font_cn": "黑体",
+      "font_en": "Times New Roman",
+      "size_pt": 12.0,
+      "bold": true,
+      "separator": "，",
+      "count": "3-5"
+    },
+    "abstract_en_body": {
+      "description": "英文摘要正文，段间空行，首行不缩进",
+      "font_cn": "宋体",
+      "font_en": "Times New Roman",
+      "size_pt": 12.0,
+      "bold": false,
+      "alignment": "justify",
+      "line_spacing": 1.5,
+      "first_line_indent_pt": 0.0
+    },
+    "abstract_en_keywords": {
+      "description": "英文关键词，标签加粗，词间用英文逗号加空格",
+      "font_cn": "宋体",
+      "font_en": "Times New Roman",
+      "size_pt": 12.0,
+      "bold": true,
+      "separator": ", ",
+      "count": "3-5"
+    },
+    "toc_title": {
+      "font_cn": "黑体",
+      "font_en": "Times New Roman",
+      "size_pt": 18.0,
+      "bold": true,
+      "alignment": "center"
+    },
+    "toc_level1": {
+      "font_cn": "黑体",
+      "font_en": "Times New Roman",
+      "size_pt": 12.0,
+      "line_spacing": 1.5
+    },
+    "toc_level2_and_3": {
+      "font_cn": "宋体",
+      "font_en": "Times New Roman",
+      "size_pt": 12.0,
+      "line_spacing": 1.5
+    },
+    "figure_caption": {
+      "description": "图题位于图下方，编号与题名之间空两格",
+      "position": "below_figure",
+      "font_cn": "宋体",
+      "font_en": "Times New Roman",
+      "size_pt": 10.5,
+      "bold": true,
+      "alignment": "center",
+      "number_format": "图{n}  {title}",
+      "spaces_after_number": 2
+    },
+    "table_caption": {
+      "description": "表题位于表上方，编号与题名之间空两格",
+      "position": "above_table",
+      "font_cn": "宋体",
+      "font_en": "Times New Roman",
+      "size_pt": 10.5,
+      "bold": true,
+      "alignment": "center",
+      "number_format": "表{n}  {title}",
+      "continuation_suffix": "（续）",
+      "spaces_after_number": 2
+    },
+    "figure_and_table_text": {
+      "description": "表格内文字与图表附注",
+      "font_cn": "宋体",
+      "font_en": "Times New Roman",
+      "size_pt": 10.5,
+      "line_spacing": 1.15
+    },
+    "equation": {
+      "numbering": "chapter_dot_index",
+      "number_format": "({chapter}.{index})",
+      "number_alignment": "right_end_of_line",
+      "number_size_pt": 12.0,
+      "in_text_ref": "式（{chapter}.{index}）"
+    },
+    "algorithm": {
+      "size_pt": 10.5,
+      "title_font_cn": "黑体",
+      "line_spacing": 1.25
+    },
+    "bibliography_entry": {
+      "description": "参考文献条目，悬挂缩进，条目末不加句点",
+      "font_cn": "宋体",
+      "font_en": "Times New Roman",
+      "size_pt": 10.5,
+      "line_spacing": 1.5,
+      "hanging_indent_pt": 21.0
+    }
+  },
+  "length_requirements": {
+    "master_intro_min_chars": 5000,
+    "master_body_chars": "30000-50000",
+    "master_abstract_cn_chars": 500
+  }
+}

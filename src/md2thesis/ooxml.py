@@ -27,6 +27,10 @@ def _set_rfonts(rPr, cn_font: str, en_font: str) -> None:
     rFonts.set(qn("w:hAnsi"), en_font)
     rFonts.set(qn("w:eastAsia"), canonical_cn_font(cn_font))
     rFonts.set(qn("w:cs"), en_font)
+    # A run-level w:hint="eastAsia" tells Word to lay the whole run out with the
+    # East Asian font, which turns embedded Latin words into CJK glyphs.  The
+    # per-script attributes above already do the right thing; drop any hint.
+    rFonts.attrib.pop(qn("w:hint"), None)
 
 
 def set_run_font(
@@ -53,6 +57,15 @@ def set_run_font(
         for bcs in rPr.findall(qn("w:bCs")):
             rPr.remove(bcs)
     _set_rfonts(rPr, cn_font, en_font)
+    if size_pt:
+        # Mirror w:sz into w:szCs, otherwise Word may drop the size on save.
+        half_points = str(int(round(size_pt * 2)))
+        for tag in ("w:sz", "w:szCs"):
+            element = rPr.find(qn(tag))
+            if element is None:
+                element = OxmlElement(tag)
+                rPr.append(element)
+            element.set(qn("w:val"), half_points)
 
 
 def set_style_font(
@@ -63,7 +76,12 @@ def set_style_font(
     bold: bool = False,
     color: RGBColor | None = BLACK,
 ) -> None:
-    """Apply fonts, size, colour, bold, and language tags to a paragraph Style."""
+    """Apply fonts, size, colour, bold, and language tags to a paragraph Style.
+
+    ``w:szCs`` is written alongside ``w:sz``.  Without it Word treats the size as
+    complex-script-unspecified and, on save, strips the explicit run sizes that
+    inherit from this style — which silently reverts body text to the default.
+    """
     style.font.name = en_font
     if size_pt:
         style.font.size = Pt(size_pt)
@@ -73,6 +91,14 @@ def set_style_font(
 
     rPr = style._element.get_or_add_rPr()
     _set_rfonts(rPr, cn_font, en_font)
+    if size_pt:
+        half_points = str(int(round(size_pt * 2)))
+        for tag in ("w:sz", "w:szCs"):
+            element = rPr.find(qn(tag))
+            if element is None:
+                element = OxmlElement(tag)
+                rPr.append(element)
+            element.set(qn("w:val"), half_points)
     lang = rPr.find(qn("w:lang"))
     if lang is None:
         lang = OxmlElement("w:lang")
@@ -105,8 +131,21 @@ def enable_cjk_paragraph_flags(pPr) -> None:
             pPr.append(parse_xml(f'<{tag} {nsdecls("w")} w:val="1"/>'))
 
 
-def configure_document_settings(doc, *, hyphenation: bool = True, math_font: str = "Cambria Math") -> None:
-    """Set document-wide OOXML behaviour: math font, justification, hyphenation."""
+def configure_document_settings(
+    doc,
+    *,
+    hyphenation: bool = True,
+    math_font: str = "Cambria Math",
+    compatibility_mode: int = 15,
+) -> None:
+    """Set document-wide OOXML behaviour: math font, justification, hyphenation.
+
+    ``compatibility_mode`` matters more than it looks.  Without an explicit
+    ``compatSetting`` Word opens the file in "compatibility mode" and, when it
+    next saves, rewrites the style table from its own defaults — silently
+    dropping the font sizes this pipeline wrote.  15 = Word 2013+, the modern
+    layout engine.
+    """
     settings = doc.settings.element
 
     compat = settings.find(qn("w:compat"))
@@ -116,6 +155,20 @@ def configure_document_settings(doc, *, hyphenation: bool = True, math_font: str
     # Do not stretch lines that end in a manual line break when justifying.
     if compat.find(qn("w:doNotExpandShiftReturn")) is None:
         compat.append(OxmlElement("w:doNotExpandShiftReturn"))
+
+    if compatibility_mode:
+        existing = {
+            setting.get(qn("w:name"))
+            for setting in compat.findall(qn("w:compatSetting"))
+        }
+        for name in ("compatibilityMode",):
+            if name in existing:
+                continue
+            setting = OxmlElement("w:compatSetting")
+            setting.set(qn("w:name"), name)
+            setting.set(qn("w:uri"), "http://schemas.microsoft.com/office/word")
+            setting.set(qn("w:val"), str(compatibility_mode))
+            compat.append(setting)
 
     if math_font:
         mathPr = settings.find(qn("m:mathPr"))
@@ -188,6 +241,26 @@ def normalize_numbering_levels(doc, body_cfg: dict[str, Any]) -> None:
                 el = OxmlElement(tag)
                 lrPr.append(el)
             el.set(qn("w:val"), sz_half_pt)
+
+
+def strip_eastasia_hints(doc) -> None:
+    """Remove run-level ``w:hint="eastAsia"`` throughout the document.
+
+    Pandoc emits the hint on runs it believes are Chinese.  Word honours it by
+    laying out the entire run with the East Asian font, so a Chinese sentence
+    that embeds "PASCAL VOC 2012" renders those Latin words in SimSun instead of
+    Times New Roman.  The per-script ``rFonts`` attributes already route each
+    character to the right family, so the hint is at best redundant and at worst
+    wrong.
+    """
+    for rFonts in doc.element.body.iter(qn("w:rFonts")):
+        rFonts.attrib.pop(qn("w:hint"), None)
+    for style in doc.styles:
+        element = getattr(style, "element", None)
+        if element is None:
+            continue
+        for rFonts in element.iter(qn("w:rFonts")):
+            rFonts.attrib.pop(qn("w:hint"), None)
 
 
 def set_page_number_format(section, fmt: str = "decimal", start: int | None = None) -> None:

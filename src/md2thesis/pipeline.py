@@ -24,7 +24,7 @@ from .layout import (
     style_toc_paragraphs,
 )
 from .markdown_builder import build_combined_markdown
-from .ooxml import configure_document_settings, normalize_numbering_levels
+from .ooxml import configure_document_settings, normalize_numbering_levels, strip_eastasia_hints
 from .template import add_template_front_pages
 from .typography import style_paragraphs
 
@@ -98,6 +98,7 @@ class ExportPipeline:
         apply_page_setup(doc, self.spec)
         configure_base_styles(doc, self.spec)
         configure_document_settings(doc)
+        strip_eastasia_hints(doc)
         normalize_numbering_levels(doc, self.spec["paragraph_styles"]["body_text"])
         configure_sections_headers_footers(doc, self.spec)
         style_paragraphs(doc, self.spec, self.config.assets_dir, self.config)

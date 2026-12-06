@@ -149,6 +149,19 @@ def replace_citation_markers(paragraph, marker_pattern: str, size_pt: float, cn_
         run._r.getparent().remove(run._r)
 
 
+def _clear_paragraph(paragraph) -> None:
+    """Remove every run from a paragraph before rebuilding it.
+
+    ``paragraph.text = ""`` leaves the original ``<w:r>`` elements in place with
+    empty ``<w:t>`` children.  Those empty runs carry no ``rPr``, and Word uses
+    the first run's formatting when it rewrites a paragraph — so the rebuilt runs
+    that follow lose their explicit font size on the next save.
+    """
+    for child in list(paragraph._p):
+        if child.tag in (qn("w:r"), qn("w:hyperlink")):
+            paragraph._p.remove(child)
+
+
 def _caption_text(text: str, settings: dict[str, Any]) -> str:
     spaces = int(settings.get("spaces_after_number", 2))
     return re.sub(r"^([图表]\s*\d+(?:\.\d+)?)\s+", lambda m: m.group(1) + " " * spaces, text)
@@ -159,7 +172,7 @@ def _format_figure_marker(paragraph, text: str, assets_dir: Path, spec: dict[str
     filename, _, caption = inner.partition("|")
     image_path = assets_dir / filename.strip()
     styles = spec["paragraph_styles"]
-    paragraph.text = ""
+    _clear_paragraph(paragraph)
 
     if image_path.is_file():
         holder = paragraph.insert_paragraph_before("")
@@ -188,7 +201,7 @@ def _format_keyword_marker(paragraph, text: str, is_cn: bool, spec: dict[str, An
     payload = text.replace(prefix, "", 1)
     label, _, values = payload.partition(separator)
     styles = spec["paragraph_styles"]
-    paragraph.text = ""
+    _clear_paragraph(paragraph)
     paragraph.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
 
     fmt = paragraph.paragraph_format
@@ -253,7 +266,7 @@ def style_paragraphs(doc, spec: dict[str, Any], assets_dir: Path, config) -> Non
             continue
 
         if text == "[TOC_HEADING]目录":
-            paragraph.text = ""
+            _clear_paragraph(paragraph)
             paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
             fmt = paragraph.paragraph_format
             fmt.page_break_before = True
@@ -267,7 +280,7 @@ def style_paragraphs(doc, spec: dict[str, Any], assets_dir: Path, config) -> Non
             continue
 
         if text == "[TOC_PLACEHOLDER]":
-            paragraph.text = ""
+            _clear_paragraph(paragraph)
             paragraph.paragraph_format.first_line_indent = Pt(0)
             add_toc_field(paragraph, placeholder="（正在生成目录 / generating contents…）")
             continue
@@ -278,7 +291,7 @@ def style_paragraphs(doc, spec: dict[str, Any], assets_dir: Path, config) -> Non
 
         if text.startswith("[TABLE_CAPTION]"):
             caption = text.replace("[TABLE_CAPTION]", "", 1)
-            paragraph.text = ""
+            _clear_paragraph(paragraph)
             paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
             fmt = paragraph.paragraph_format
             fmt.first_line_indent = Pt(0)

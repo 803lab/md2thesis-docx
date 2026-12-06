@@ -1,0 +1,58 @@
+# 西北大学硕士学位论文示例工程
+#
+# 与 examples/minimal 内容相同，唯一区别是 spec 指向 specs/nwu.json。
+# 运行：md2thesis   （产物在 build/thesis.docx）
+
+title: 边界风险感知的半监督语义分割方法研究
+author: 示例作者
+
+# 西北大学研究生学位论文撰写规范
+spec: nwu
+
+chapters:
+  - chapters/ch01_introduction.md
+  - chapters/ch02_method.md
+
+front_matter: front_matter.md
+back_matter: back_matter.md
+
+references:
+  file: refs.bib
+  style: gbt7714
+  max_authors: 3
+  et_al_cn: 等
+  et_al_en: et al
+
+assets: assets
+
+output:
+  markdown: build/thesis.md
+  docx: build/thesis.docx
+
+numbering:
+  # 西北大学规范：章标题用「第一章」，图表全文连续编号
+  chapter: cn
+  figures: continuous
+  algorithms: continuous
+
+figures:
+  width_mm: 145
+
+template:
+  # 学校模板的封面与声明页属于学校版权材料，本仓库不附带。
+  # 拿到官方模板后取消下面几行的注释即可复用其封面页：
+  #
+  # include_front_pages: true
+  # reference_docx: template.docx
+  # stop_at: 摘要
+  # expected_sections: 3
+  # placeholders:
+  #   "XXXXX": "待填"
+  #   "1101xxxxxx": "待填"
+  include_front_pages: false
+
+fields:
+  update: auto
+
+pandoc:
+  executable: pandoc

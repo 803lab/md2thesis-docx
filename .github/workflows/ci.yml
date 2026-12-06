@@ -39,8 +39,14 @@ jobs:
       - name: Run tests
         run: pytest -q
 
-      - name: Build example thesis
+      - name: Build example thesis (generic-cn)
         run: |
           cd examples/minimal
+          md2thesis --fields none
+        shell: bash
+
+      - name: Build example thesis (nwu)
+        run: |
+          cd examples/nwu-thesis
           md2thesis --fields none
         shell: bash

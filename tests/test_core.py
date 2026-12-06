@@ -219,3 +219,69 @@ def test_bundled_spec_is_valid_json() -> None:
         assert "paragraph_styles" in data
         for key in ("body_text", "chapter_title", "figure_caption", "table_caption"):
             assert key in data["paragraph_styles"], f"{spec_file.name} missing {key}"
+
+
+# Required style keys for a spec to be usable by the pipeline.
+REQUIRED_STYLES = (
+    "chapter_title",
+    "section_title",
+    "subsection_title",
+    "body_text",
+    "abstract_cn_keywords",
+    "abstract_en_body",
+    "abstract_en_keywords",
+    "toc_title",
+    "toc_level1",
+    "toc_level2_and_3",
+    "figure_caption",
+    "table_caption",
+    "figure_and_table_text",
+    "bibliography_entry",
+)
+
+REQUIRED_STYLE_FIELDS = ("font_cn", "font_en", "size_pt")
+
+
+@pytest.mark.parametrize("spec_name", ["generic-cn", "nwu"])
+def test_bundled_specs_are_complete(spec_name: str) -> None:
+    """Every bundled spec must define all keys the pipeline reads."""
+    spec_dir = Path(__file__).resolve().parent.parent / "specs"
+    data = json.loads((spec_dir / f"{spec_name}.json").read_text(encoding="utf-8"))
+    styles = data["paragraph_styles"]
+
+    for key in REQUIRED_STYLES:
+        assert key in styles, f"{spec_name} missing style {key}"
+        for field in REQUIRED_STYLE_FIELDS:
+            assert field in styles[key], f"{spec_name}.{key} missing {field}"
+
+    page = data["page_setup"]
+    for field in ("width_mm", "height_mm", "margins_mm"):
+        assert field in page, f"{spec_name} page_setup missing {field}"
+    for side in ("top", "bottom", "left", "right"):
+        assert side in page["margins_mm"], f"{spec_name} margins missing {side}"
+
+    sections = data["sections_and_pagination"]
+    assert "front_matter_abstract_and_toc" in sections
+    assert "main_body_and_back_matter" in sections
+    header = sections["main_body_and_back_matter"]["header"]
+    assert header["even_page_text"].strip(), f"{spec_name} needs an even-page header text"
+
+
+def test_nwu_spec_matches_documented_values() -> None:
+    """Guard the NWU numbers against accidental edits."""
+    spec_dir = Path(__file__).resolve().parent.parent / "specs"
+    spec = json.loads((spec_dir / "nwu.json").read_text(encoding="utf-8"))
+    styles = spec["paragraph_styles"]
+
+    assert spec["page_setup"]["margins_mm"] == {"top": 25, "bottom": 25, "left": 30, "right": 20}
+    assert spec["page_setup"]["gutter_mm"] == 5
+    assert styles["chapter_title"]["font_cn"] == "黑体"
+    assert styles["chapter_title"]["size_pt"] == 16.0
+    assert styles["section_title"]["size_pt"] == 14.0
+    assert styles["subsection_title"]["size_pt"] == 12.0
+    assert styles["body_text"]["size_pt"] == 12.0
+    assert styles["body_text"]["line_spacing"] == 1.5
+    assert styles["body_text"]["first_line_indent_pt"] == 24.0
+    assert styles["figure_caption"]["position"] == "below_figure"
+    assert styles["table_caption"]["position"] == "above_table"
+    assert spec["sections_and_pagination"]["main_body_and_back_matter"]["header"]["even_page_text"] == "西北大学硕士学位论文"
