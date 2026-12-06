@@ -137,9 +137,13 @@ def clean_chapter_markdown(
     """Preprocess a single chapter for Pandoc, resolving citations and markers."""
     lines: list[str] = []
     skip_prefixes = tuple(config.figure_link_removals)
+    pending_caption = None
 
     for raw_line in text.splitlines():
         stripped = raw_line.strip()
+        if pending_caption and not _is_table_row(raw_line):
+            lines.extend(["", pending_caption, ""])
+            pending_caption = None
 
         # Draft-only editorial notes: blockquotes starting with 本初稿/本章已按 etc.
         if stripped.startswith("> ") and re.match(r"^>\s*(本初稿|本章已按|TODO|待补)", stripped):
@@ -165,6 +169,13 @@ def clean_chapter_markdown(
                 break
 
         if caption_text is not None:
+            if _is_table_row(line):
+                if config.table_caption_position == "above":
+                    lines.extend(["", f"[TABLE_CAPTION]{caption_text}", ""])
+                else:
+                    pending_caption = f"[TABLE_CAPTION]{caption_text}"
+                lines.append(line)
+                continue
             if config.table_caption_position == "above" and _ends_with_table(lines):
                 # Spec requires the caption above the table: insert it before the
                 # table block rather than leaving it where the author typed it.
@@ -176,6 +187,8 @@ def clean_chapter_markdown(
 
         lines.append(line)
 
+    if pending_caption:
+        lines.extend(["", pending_caption])
     body = "\n".join(lines)
 
     # Resolve \cite{a,b} -> [[CITE:n-m]] in first-appearance order.
@@ -279,16 +292,29 @@ def _number_algorithms(chapters: list[str], mode: str) -> list[str]:
     for chapter in chapters:
         chapter_no = _chapter_number(chapter)
         local = 0
+        labels: dict[str, str] = {}
 
         def replace_title(match: re.Match[str]) -> str:
             nonlocal running, local
             running += 1
             local += 1
             label = f"算法 {chapter_no}.{local}" if (mode == "chapter" and chapter_no) else f"算法 {running}"
-            title = re.sub(r"^算法\s*[0-9]+(?:\.[0-9]+)?\s*[：:]?\s*", "", match.group(1)).strip()
+            heading = re.match(r"^算法\s*([0-9]+(?:\.[0-9]+)?)\s*[：:]?\s*", match.group(1))
+            if heading is None:
+                return match.group(0)
+            labels[heading.group(1)] = label
+            title = match.group(1)[heading.end():].strip()
             return f"[ALGO_START]\n\n{label}  {title}\n\n"
 
-        output.append(re.sub(r"\[ALGO_START\]\n\n(.*?)\n", replace_title, chapter))
+        renumbered = re.sub(r"\[ALGO_START\]\n\n(.*?)\n", replace_title, chapter)
+        parts = re.split(r"(\[ALGO_START\].*?\[ALGO_END\])", renumbered, flags=re.DOTALL)
+        for index in range(0, len(parts), 2):
+            parts[index] = re.sub(
+                r"算法\s*([0-9]+(?:\.[0-9]+)?)(?![0-9.])",
+                lambda match: labels.get(match.group(1), match.group(0)),
+                parts[index],
+            )
+        output.append("".join(parts))
     return output
 
 

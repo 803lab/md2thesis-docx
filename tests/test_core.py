@@ -22,11 +22,13 @@ from md2thesis.bibliography import (
 from md2thesis.config import ConfigError, load_config, load_spec
 from md2thesis.markdown_builder import (
     _cn_to_int,
+    _number_algorithms,
+    clean_chapter_markdown,
     int_to_cn,
     normalize_chapter_heading,
     renumber_figures_and_tables,
 )
-from md2thesis.typography import _compile_marker_pattern
+from md2thesis.typography import _compile_marker_pattern, replace_citation_markers
 from md2thesis.template import _replace_text_in_block
 
 
@@ -40,6 +42,51 @@ def test_template_replaces_text_in_legacy_textbox_once() -> None:
     )
     _replace_text_in_block(paragraph, {"Author": "Example", "Example": "Unexpected"})
     assert [node.text for node in paragraph.iter(qn("w:t"))] == ["Example", "Example"]
+
+
+def test_template_replaces_a_title_split_across_runs() -> None:
+    paragraph = parse_xml(
+        f'<w:p {nsdecls("w")}><w:r><w:t>Sample </w:t></w:r>'
+        '<w:r><w:t>title</w:t></w:r></w:p>'
+    )
+    _replace_text_in_block(paragraph, {"Sample title": "Thesis title"})
+    assert "".join(node.text or "" for node in paragraph.iter(qn("w:t"))) == "Thesis title"
+
+
+@pytest.mark.parametrize("position", ["above", "below"])
+def test_caption_matching_table_header_preserves_table(tmp_path: Path, position: str) -> None:
+    chapter = tmp_path / "chapter.md"
+    table = "| A | B |\n| --- | --- |\n| 1 | 2 |"
+    chapter.write_text(f"Text\n\n{table}\n\nAfter", encoding="utf-8")
+    path = tmp_path / "md2thesis.yaml"
+    path.write_text(
+        "spec: generic-cn\nchapters: [chapter.md]\ntables:\n"
+        f"  caption_position: {position}\n  captions:\n"
+        "    - prefix: '| A | B |'\n      caption: 'Table 1 Sample'\n",
+        encoding="utf-8",
+    )
+    result = clean_chapter_markdown(chapter.read_text(encoding="utf-8"), load_config(path), CitationRegistry())
+    caption = "[TABLE_CAPTION]Table 1 Sample"
+    expected = f"{caption}\n\n{table}" if position == "above" else f"{table}\n\n{caption}"
+    assert expected in result
+
+
+def test_split_citation_followed_by_another_marker_in_same_run() -> None:
+    from docx import Document
+
+    paragraph = Document().add_paragraph()
+    for text in ("Start[[CITE:1,", " ", "2]] and [[CITE:3]]"):
+        paragraph.add_run(text)
+    replace_citation_markers(paragraph, "[[CITE:{list}]]", 12, "宋体", "Times New Roman")
+    assert paragraph.text == "Start[1, 2] and [3]"
+    assert [run.text for run in paragraph.runs if run.font.superscript] == ["[1, 2]", "[3]"]
+
+
+def test_renumbered_algorithm_title_and_reference_agree() -> None:
+    chapter = "# 第三章 方法\n\n如算法 1 所示。\n\n[ALGO_START]\n\n算法 1：流程\n\n[ALGO_END]"
+    result, = _number_algorithms([chapter], "chapter")
+    assert "如算法 3.1 所示" in result
+    assert "算法 3.1  流程" in result
 
 
 # --------------------------------------------------------------------------

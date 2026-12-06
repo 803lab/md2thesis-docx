@@ -51,7 +51,20 @@ def _drop_bookmarks(blocks: list[Any]) -> None:
 
 def _replace_text_in_block(block, mapping: dict[str, str]) -> None:
     """Replace placeholder text inside ``w:t`` nodes and text boxes."""
+    replaced = set()
+    for paragraph in block.iter(qn("w:p")):
+        nodes = list(paragraph.findall(f"./{qn('w:r')}/{qn('w:t')}"))
+        if not nodes:
+            continue
+        value = "".join(node.text or "" for node in nodes).rstrip()
+        if len(nodes) > 1 and value in mapping:
+            nodes[0].text = mapping[value]
+            for node in nodes[1:]:
+                node.text = ""
+            replaced.update(nodes)
     for node in block.iter(qn("w:t")):
+        if node in replaced:
+            continue
         value = (node.text or "").rstrip()
         if value in mapping:
             node.text = mapping[value]

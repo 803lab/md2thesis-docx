@@ -116,7 +116,9 @@ def replace_citation_markers(paragraph, marker_pattern: str, size_pt: float, cn_
         # Only merge when an unfinished marker is involved: a "[[CITE:" with no
         # closing "]]" on its right, or a stray "]]" with no opener on its left.
         unfinished = "CITE" in text_prev and "]]" not in text_prev
-        orphaned = "]]" in text_cur and "CITE" not in text_cur
+        first_close = text_cur.find("]]")
+        first_open = text_cur.find("[[")
+        orphaned = first_close != -1 and (first_open == -1 or first_close < first_open)
         if unfinished or orphaned:
             t_prev.text = text_prev + text_cur
             t_prev.set(qn("xml:space"), "preserve")
