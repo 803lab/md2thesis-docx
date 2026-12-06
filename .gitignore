@@ -1,0 +1,27 @@
+# Build artifacts and local state — never commit
+build/
+dist/
+*.egg-info/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Generated documents: these are outputs, not sources
+*.docx
+*.pdf
+!examples/**/template.docx
+*.png
+!examples/**/assets/*.png
+
+# OS noise
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor state
+.vscode/
+.idea/
+*.swp

@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "md2thesis"
+version = "0.1.0"
+description = "Convert Markdown chapters and BibTeX into a university-formatted Word thesis."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "803 Lab" }]
+keywords = ["markdown", "docx", "thesis", "pandoc", "typesetting", "bibtex"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Topic :: Text Processing :: Markup :: Markdown",
+  "Topic :: Office/Business :: Office Suites",
+  "Environment :: Console",
+]
+dependencies = [
+  "python-docx>=1.1",
+  "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+word = ["pywin32>=306; sys_platform == 'win32'"]
+dev = ["pytest>=7.0", "pytest-cov>=4.0"]
+
+[project.scripts]
+md2thesis = "md2thesis.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/803lab/md2thesis-docx"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+md2thesis = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 110
+target-version = "py39"

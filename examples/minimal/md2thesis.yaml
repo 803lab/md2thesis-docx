@@ -1,0 +1,62 @@
+# md2thesis configuration — minimal example
+#
+# Every path is resolved relative to THIS file, so the project can be moved or
+# cloned anywhere. Run `md2thesis` from this directory (or any subdirectory).
+
+title: 边界风险感知的半监督语义分割方法研究
+author: 示例作者
+
+# A bundled spec name (`generic-cn`) or a path to your own JSON spec.
+spec: generic-cn
+
+# Chapters are concatenated in this order. Headings like `# 第一章 绪论` in the
+# files are renumbered to match `numbering.chapter`.
+chapters:
+  - chapters/ch01_introduction.md
+  - chapters/ch02_method.md
+
+# Optional blocks that wrap the chapters.
+front_matter: front_matter.md
+back_matter: back_matter.md
+
+# BibTeX file. Citations are written as \cite{key} and become superscript
+# numbers in first-appearance order.
+references:
+  file: refs.bib
+  # gbt7714 | apa | ieee
+  style: gbt7714
+  max_authors: 3
+  et_al_cn: 等
+  et_al_en: et al
+
+# Images referenced by `[FIGURE:file.png|图3.1  Caption]` markers.
+assets: assets
+
+output:
+  markdown: build/thesis.md
+  docx: build/thesis.docx
+
+numbering:
+  # cn -> 第一章 | arabic -> 第1章 | none -> 绪论
+  chapter: cn
+  # continuous -> 图1, 图2 | chapter -> keep 图3.1 | none -> leave as written
+  figures: continuous
+
+figures:
+  # Width used for every inserted figure, in millimetres.
+  width_mm: 145
+
+# Optional: reuse a university-supplied template DOCX.
+# Set `reference_docx` to the file and Pandoc will also inherit its styles.
+template:
+  include_front_pages: false
+  # reference_docx: template.docx
+  # stop_at: 摘要
+  # expected_sections: 3
+
+fields:
+  # auto | word | libreoffice | none
+  update: auto
+
+pandoc:
+  executable: pandoc

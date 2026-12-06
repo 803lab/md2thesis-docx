@@ -1,0 +1,195 @@
+{
+  "spec_name": "Generic Chinese Master's Thesis (GB/T 7714)",
+  "description": "A neutral, widely applicable Chinese master's-thesis layout. Copy this file, adjust values to match your institution's rules, and point `spec:` at your copy.",
+  "version": "1.0",
+  "font_size_pt_map": {
+    "二号": 22.0,
+    "小二号": 18.0,
+    "三号": 16.0,
+    "小三号": 15.0,
+    "四号": 14.0,
+    "小四号": 12.0,
+    "五号": 10.5,
+    "小五号": 9.0
+  },
+  "page_setup": {
+    "paper_size": "A4",
+    "width_mm": 210,
+    "height_mm": 297,
+    "margins_mm": {
+      "top": 25,
+      "bottom": 25,
+      "left": 30,
+      "right": 20
+    },
+    "gutter_mm": 5,
+    "header_distance_mm": 20,
+    "footer_distance_mm": 17.5
+  },
+  "sections_and_pagination": {
+    "front_matter_abstract_and_toc": {
+      "includes": ["中文摘要", "英文摘要", "目录"],
+      "has_header": false,
+      "page_number": {
+        "enabled": true,
+        "format": "upperRoman",
+        "start_at": 1,
+        "alignment": "center",
+        "font_en": "Times New Roman",
+        "size_pt": 9.0
+      }
+    },
+    "main_body_and_back_matter": {
+      "includes": ["正文各章", "结论", "参考文献", "附录", "致谢"],
+      "header": {
+        "enabled": true,
+        "different_odd_even": true,
+        "even_page_text": "XX大学硕士学位论文",
+        "odd_page_text": "自动取当前章标题",
+        "alignment": "center",
+        "font_cn": "宋体",
+        "font_en": "Times New Roman",
+        "size_pt": 9.0,
+        "border_bottom": true
+      },
+      "page_number": {
+        "enabled": true,
+        "format": "decimal",
+        "restart_at": 1,
+        "alignment": "center",
+        "font_en": "Times New Roman",
+        "size_pt": 10.5
+      }
+    }
+  },
+  "paragraph_styles": {
+    "chapter_title": {
+      "description": "章标题",
+      "font_cn": "黑体",
+      "font_en": "Times New Roman",
+      "size_pt": 16.0,
+      "bold": true,
+      "alignment": "center",
+      "line_spacing": 1.0,
+      "space_before_pt": 24.0,
+      "space_after_pt": 18.0,
+      "page_break_before": true
+    },
+    "section_title": {
+      "description": "一级节标题，如 1.1",
+      "font_cn": "黑体",
+      "font_en": "Times New Roman",
+      "size_pt": 14.0,
+      "bold": true,
+      "alignment": "left",
+      "line_spacing": 1.0,
+      "space_before_pt": 18.0,
+      "space_after_pt": 12.0
+    },
+    "subsection_title": {
+      "description": "二级节标题，如 1.1.1",
+      "font_cn": "黑体",
+      "font_en": "Times New Roman",
+      "size_pt": 12.0,
+      "bold": true,
+      "alignment": "left",
+      "line_spacing": 1.0,
+      "space_before_pt": 6.0,
+      "space_after_pt": 6.0
+    },
+    "body_text": {
+      "description": "正文",
+      "font_cn": "宋体",
+      "font_en": "Times New Roman",
+      "size_pt": 12.0,
+      "bold": false,
+      "alignment": "justify",
+      "line_spacing": 1.5,
+      "space_before_pt": 0.0,
+      "space_after_pt": 0.0,
+      "first_line_indent_pt": 24.0
+    },
+    "abstract_cn_keywords": {
+      "font_cn": "黑体",
+      "font_en": "Times New Roman",
+      "size_pt": 12.0,
+      "bold": true
+    },
+    "abstract_en_body": {
+      "font_cn": "宋体",
+      "font_en": "Times New Roman",
+      "size_pt": 12.0,
+      "bold": false,
+      "first_line_indent_pt": 0.0
+    },
+    "abstract_en_keywords": {
+      "font_cn": "宋体",
+      "font_en": "Times New Roman",
+      "size_pt": 12.0,
+      "bold": true
+    },
+    "toc_title": {
+      "font_cn": "黑体",
+      "font_en": "Times New Roman",
+      "size_pt": 18.0,
+      "bold": true,
+      "alignment": "center"
+    },
+    "toc_level1": {
+      "font_cn": "黑体",
+      "font_en": "Times New Roman",
+      "size_pt": 12.0,
+      "line_spacing": 1.5
+    },
+    "toc_level2_and_3": {
+      "font_cn": "宋体",
+      "font_en": "Times New Roman",
+      "size_pt": 12.0,
+      "line_spacing": 1.5
+    },
+    "figure_caption": {
+      "position": "below_figure",
+      "font_cn": "宋体",
+      "font_en": "Times New Roman",
+      "size_pt": 10.5,
+      "bold": true,
+      "number_format": "图{n}  {title}",
+      "spaces_after_number": 2
+    },
+    "table_caption": {
+      "position": "above_table",
+      "font_cn": "宋体",
+      "font_en": "Times New Roman",
+      "size_pt": 10.5,
+      "bold": true,
+      "number_format": "表{n}  {title}",
+      "spaces_after_number": 2
+    },
+    "figure_and_table_text": {
+      "font_cn": "宋体",
+      "font_en": "Times New Roman",
+      "size_pt": 10.5,
+      "line_spacing": 1.15
+    },
+    "equation": {
+      "numbering": "chapter_dot_index",
+      "number_format": "({chapter}.{index})",
+      "number_size_pt": 12.0
+    },
+    "algorithm": {
+      "size_pt": 10.5,
+      "title_font_cn": "黑体",
+      "line_spacing": 1.25
+    },
+    "bibliography_entry": {
+      "font_cn": "宋体",
+      "font_en": "Times New Roman",
+      "size_pt": 10.5,
+      "line_spacing": 1.5,
+      "hanging_indent_pt": 21.0
+    }
+  },
+  "length_requirements": {
+    "master_abstract_cn_chars": 500
+  }
+}
