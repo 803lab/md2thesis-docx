@@ -268,6 +268,7 @@ template:
   placeholders:
     "XXXXX": "你的姓名"
     "1101xxxxxx": "你的学号"
+    "示例论文题目": "论文题目第一行\n论文题目第二行"
 ```
 
 `stop_at` 之前的所有内容会被原样搬到成品最前面，只替换 `placeholders` 里列出的示例文字。

@@ -53,6 +53,18 @@ def test_template_replaces_a_title_split_across_runs() -> None:
     assert "".join(node.text or "" for node in paragraph.iter(qn("w:t"))) == "Thesis title"
 
 
+def test_template_placeholder_preserves_explicit_line_breaks() -> None:
+    paragraph = parse_xml(
+        f'<w:p {nsdecls("w")}><w:r><w:t>Sample </w:t></w:r>'
+        '<w:r><w:t>title</w:t></w:r></w:p>'
+    )
+    _replace_text_in_block(paragraph, {"Sample title": "First\nSecond", "Second": "Unexpected"})
+    first_run = paragraph.find(qn("w:r"))
+    assert [(child.tag, child.text) for child in first_run] == [
+        (qn("w:t"), "First"), (qn("w:br"), None), (qn("w:t"), "Second"),
+    ]
+
+
 @pytest.mark.parametrize("position", ["above", "below"])
 def test_caption_matching_table_header_preserves_table(tmp_path: Path, position: str) -> None:
     chapter = tmp_path / "chapter.md"
